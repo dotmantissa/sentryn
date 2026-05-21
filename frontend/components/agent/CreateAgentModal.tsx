@@ -1,81 +1,59 @@
 "use client";
 
 import { useState } from "react";
-import { createAgent } from "../../lib/api";
-import { Button } from "../ui/Button";
+import { S } from "../../lib/styles";
 import { Modal } from "../ui/Modal";
+import { Button } from "../ui/Button";
 
-const steps = [
-  "Agent created in database",
-  "Provisioning Circle wallet...",
-  "Registering on Arc...",
-  "Funding wallet..."
-];
+const steps = ["Agent created in database", "Provisioning Circle wallet…", "Registering on Arc…", "Funding wallet…"];
 
-export function CreateAgentModal({ triggerLabel = "Create Agent" }: { triggerLabel?: string }) {
+export function CreateAgentModal() {
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState(-1);
-  const [agentId, setAgentId] = useState<string | null>(null);
+  const [stage, setStage] = useState<"form" | "progress">("form");
+  const [progress, setProgress] = useState(0);
 
-  async function submit(formData: FormData) {
-    setStep(0);
-    const payload = {
-      name: String(formData.get("name") || ""),
-      taskDescription: String(formData.get("taskDescription") || ""),
-      budgetCeiling: Number(formData.get("budgetCeiling") || 0),
-      autoFundAmount: Number(formData.get("autoFundAmount") || 0)
-    };
-    const timer = setInterval(() => setStep((current) => Math.min(current + 1, steps.length - 1)), 650);
-    const result = await createAgent(payload);
-    clearInterval(timer);
-    setStep(steps.length - 1);
-    setAgentId(result.agent?.id || "agent-marketwatch-1");
-  }
+  const start = () => {
+    setStage("progress");
+    let i = 0;
+    const timer = setInterval(() => {
+      i += 1;
+      setProgress(i);
+      if (i >= steps.length) clearInterval(timer);
+    }, 700);
+  };
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>{triggerLabel}</Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Create Agent">
-        {step === -1 ? (
-          <form
-            className="space-y-4"
-            action={async (formData) => {
-              await submit(formData);
-            }}
-          >
-            <div className="space-y-2">
-              <label className="text-[13px] text-[var(--text-muted)]">Agent Name</label>
-              <input name="name" className="w-full rounded-[var(--r-sm)] border border-[var(--border-card)] bg-[var(--bg)] px-4 py-3" required />
+      <Button onClick={() => setOpen(true)}>Create Agent</Button>
+      <Modal open={open} onClose={() => setOpen(false)}>
+        {stage === "form" ? (
+          <div>
+            <div style={{ fontSize: 20, fontWeight: 700 }}>Create Agent</div>
+            <div style={{ fontSize: 14, color: "var(--text-muted)", marginTop: 8 }}>Deploy an autonomous agent with its own onchain wallet</div>
+            <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 16 }}>
+              <input placeholder="Agent Name" style={{ width: "100%", padding: "10px 14px", border: "1px solid var(--border-card)", borderRadius: 8, fontSize: 14, fontFamily: "var(--font-body)", background: "var(--bg)", outline: "none" }} />
+              <textarea rows={4} placeholder="Monitor competitor pricing for 5 products and write a daily summary report. Stay under budget." style={{ width: "100%", padding: "10px 14px", border: "1px solid var(--border-card)", borderRadius: 8, fontSize: 14, fontFamily: "var(--font-body)", background: "var(--bg)", outline: "none" }} />
+              <input placeholder="Budget Ceiling (USDC)" type="number" style={{ width: "100%", padding: "10px 14px", border: "1px solid var(--border-card)", borderRadius: 8, fontSize: 14, fontFamily: "var(--font-body)", background: "var(--bg)", outline: "none" }} />
+              <input placeholder="Auto-Fund Amount (USDC)" type="number" style={{ width: "100%", padding: "10px 14px", border: "1px solid var(--border-card)", borderRadius: 8, fontSize: 14, fontFamily: "var(--font-body)", background: "var(--bg)", outline: "none" }} />
             </div>
-            <div className="space-y-2">
-              <label className="text-[13px] text-[var(--text-muted)]">Task Description</label>
-              <textarea name="taskDescription" rows={4} className="w-full rounded-[var(--r-sm)] border border-[var(--border-card)] bg-[var(--bg)] px-4 py-3" required />
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <label className="text-[13px] text-[var(--text-muted)]">Budget Ceiling</label>
-                <input name="budgetCeiling" type="number" min="1" max="1000" className="w-full rounded-[var(--r-sm)] border border-[var(--border-card)] bg-[var(--bg)] px-4 py-3" required />
-              </div>
-              <div className="space-y-2">
-                <label className="text-[13px] text-[var(--text-muted)]">Auto-Fund Amount</label>
-                <input name="autoFundAmount" type="number" min="0" className="w-full rounded-[var(--r-sm)] border border-[var(--border-card)] bg-[var(--bg)] px-4 py-3" />
-              </div>
-            </div>
-            <Button type="submit" className="w-full">Create Agent →</Button>
-          </form>
+            <div style={{ marginTop: 16 }}><Button onClick={start} fullWidth>Create Agent →</Button></div>
+          </div>
         ) : (
           <div>
-            <div className="space-y-3">
-              {steps.map((item, index) => (
-                <div key={item} className="flex items-center gap-3 rounded-[10px] bg-[var(--bg)] px-3 py-3">
-                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[12px] ${index < step ? "bg-[var(--accent-mid)] text-white" : index === step ? "border-2 border-[var(--accent)] text-[var(--accent)]" : "bg-white text-[var(--text-faint)]"}`}>
-                    {index < step ? "✓" : index === step ? "◌" : "•"}
-                  </span>
-                  <span className="text-[14px] text-[var(--text-muted)]">{item}</span>
-                </div>
-              ))}
+            <div style={{ fontSize: 20, fontWeight: 700 }}>Provisioning agent…</div>
+            <div style={{ marginTop: 18 }}>
+              {steps.map((step, index) => {
+                const done = index < progress;
+                const current = index === progress;
+                return (
+                  <div key={step} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, padding: "10px 0", borderBottom: index < steps.length - 1 ? "1px solid var(--border)" : "none" }}>
+                    <div style={{ width: 22, height: 22, borderRadius: "50%", background: done ? "var(--accent-mid)" : "transparent", border: done ? "none" : "2px solid var(--accent-mid)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>{done ? "✓" : current ? "◌" : "•"}</div>
+                    <span>{step}</span>
+                  </div>
+                );
+              })}
             </div>
-            {agentId ? <Button href={`/dashboard/agents/${agentId}`} className="mt-5 w-full">Agent ready → View Agent</Button> : null}
+            {progress >= steps.length ? <div style={{ marginTop: 16 }}><Button href="/dashboard/agents/agent-marketwatch-1" fullWidth>Agent ready →</Button></div> : null}
           </div>
         )}
       </Modal>

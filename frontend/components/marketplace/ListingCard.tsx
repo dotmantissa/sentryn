@@ -1,28 +1,22 @@
-import type { ServiceListing } from "../../lib/mock";
-import { tokens } from "../../lib/tokens";
+import { S } from "../../lib/styles";
+import type { ServiceListing } from "../../lib/types";
 import { formatUSDC, truncateAddress } from "../../lib/utils";
 import { Button } from "../ui/Button";
-import { Card } from "../ui/Card";
 
 export function ListingCard({ listing }: { listing: ServiceListing }) {
-  const color = tokens.pricingModel[listing.pricingModel];
   return (
-    <Card className="p-5 hover:translate-y-[-1px] hover:shadow-[var(--shadow-md)]">
-      <span className="inline-flex rounded-full px-3 py-1 text-[11px] font-medium" style={{ background: color.bg, color: color.color }}>
-        {listing.pricingModel}
-      </span>
-      <h3 className="mt-4 text-[24px] font-semibold tracking-[-0.03em]">{listing.name}</h3>
-      <p className="mt-2 line-clamp-2 text-[14px] text-[var(--text-muted)]">{listing.description}</p>
-      <div className="mt-6 text-[18px] font-semibold">{formatUSDC(listing.unitPrice, 3)} / unit</div>
-      <div className="my-4 border-t border-[var(--border)]" />
-      <div className="space-y-2 text-[13px] text-[var(--text-muted)]">
-        <div>Provider: <span className="mono">{truncateAddress(listing.providerAddress)}</span></div>
-        <div>Total revenue: ${listing.totalRevenue.toFixed(2)}</div>
+    <div style={{ ...S.card, padding: 22 }}>
+      <div style={{ ...(S.pricingModel[listing.pricingModel] || {}), fontSize: 10, fontWeight: 600, padding: "3px 8px", borderRadius: 4, textTransform: "uppercase", display: "inline-block" }}>{listing.pricingModel}</div>
+      <div style={{ fontSize: 17, fontWeight: 600, marginTop: 10 }}>{listing.name}</div>
+      <div style={{ fontSize: 14, color: "var(--text-muted)", marginTop: 6 }}>{listing.description}</div>
+      <div style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 14 }}>{formatUSDC(listing.unitPrice)} USDC / call</div>
+      <div style={{ height: 1, background: "var(--border)", margin: "14px 0" }} />
+      <div style={{ fontFamily: "monospace", fontSize: 11, color: "var(--text-faint)" }}>Provider: {truncateAddress(listing.providerAddress)}</div>
+      <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 4 }}>Total revenue: ${listing.totalRevenue.toFixed(2)}</div>
+      <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
+        <Button size="sm">Use in Agent</Button>
+        <Button size="sm" variant="ghost">Details</Button>
       </div>
-      <div className="mt-5 flex gap-3">
-        <Button className="flex-1">Use in Agent</Button>
-        <Button variant="ghost" className="flex-1">Details</Button>
-      </div>
-    </Card>
+    </div>
   );
 }

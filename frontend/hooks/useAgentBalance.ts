@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchWalletBalance } from "../lib/api";
 
-export function useAgentBalance(agentId: string) {
+export function useAgentBalance(walletId: string) {
   const [state, setState] = useState({
     balance: "0.00",
     spent: "0.00",
@@ -13,20 +12,25 @@ export function useAgentBalance(agentId: string) {
   });
 
   useEffect(() => {
+    if (!walletId) return;
     let active = true;
+
     const load = async () => {
-      const data = await fetchWalletBalance(agentId);
-      if (!active) return;
-      const spent = Number(data.spent || 0);
-      const remaining = Number(data.remaining || 0);
-      const total = spent + remaining;
-      setState({
-        balance: data.balance,
-        spent: data.spent,
-        remaining: data.remaining,
-        percentUsed: data.percentUsed ?? (total > 0 ? (spent / total) * 100 : 0),
-        isLoading: false
-      });
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ""}/api/wallets/${walletId}/balance`);
+        const data = await response.json();
+        if (!active) return;
+        setState({
+          balance: data?.balance ?? "0.00",
+          spent: data?.spent ?? "0.00",
+          remaining: data?.remaining ?? "0.00",
+          percentUsed: data?.percentUsed ?? 0,
+          isLoading: false
+        });
+      } catch {
+        if (!active) return;
+        setState((current) => ({ ...current, isLoading: false }));
+      }
     };
 
     void load();
@@ -35,7 +39,13 @@ export function useAgentBalance(agentId: string) {
       active = false;
       clearInterval(interval);
     };
-  }, [agentId]);
+  }, [walletId]);
 
-  return state;
+  return {
+    balance: state.balance,
+    spent: state.spent,
+    remaining: state.remaining,
+    percentUsed: state.percentUsed,
+    isLoading: state.isLoading
+  };
 }

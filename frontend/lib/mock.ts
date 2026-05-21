@@ -1,64 +1,8 @@
-export type AgentStatus = "IDLE" | "RUNNING" | "PAUSED" | "COMPLETED" | "BUDGET_EXHAUSTED";
-
-export interface Agent {
-  id: string;
-  name: string;
-  walletId: string;
-  walletAddress: string;
-  budgetCeiling: number;
-  taskDescription: string;
-  status: AgentStatus;
-  createdAt: string;
-  spent: number;
-  transactions?: Transaction[];
-}
-
-export interface Transaction {
-  id: string;
-  agentId: string;
-  serviceId: string;
-  amount: number;
-  txType: string;
-  txHash: string;
-  createdAt: string;
-}
-
-export interface ServiceListing {
-  id: string;
-  serviceId: string;
-  name: string;
-  description: string;
-  endpointURL: string;
-  pricingModel: "PerCall" | "PerSecond" | "FlatFee" | "PerMB";
-  unitPrice: number;
-  providerAddress: string;
-  totalRevenue: number;
-  active: boolean;
-}
-
-export interface ActivityEvent {
-  type: "REASONING" | "TOOL_CALL" | "TOOL_RESULT" | "PAYMENT" | "BALANCE" | "COMPLETE" | "ERROR";
-  agentId: string;
-  agentName?: string;
-  content?: string;
-  tool?: string;
-  parameters?: unknown;
-  result?: unknown;
-  serviceId?: string;
-  amount?: string;
-  txHash?: string;
-  balance?: string;
-  spent?: string;
-  remaining?: string;
-  summary?: string;
-  totalSpent?: string;
-  message?: string;
-  timestamp: number;
-}
+import type { ActivityEvent, Agent, ServiceListing, Transaction } from "./types";
 
 const now = Date.now();
 
-export const mockAgents: Agent[] = [
+export const MOCK_AGENTS: Agent[] = [
   {
     id: "agent-marketwatch-1",
     name: "MarketWatch-1",
@@ -94,7 +38,7 @@ export const mockAgents: Agent[] = [
   }
 ];
 
-export const mockListings: ServiceListing[] = [
+export const MOCK_LISTINGS: ServiceListing[] = [
   {
     id: "service-pricing",
     serviceId: "service-pricing",
@@ -133,38 +77,28 @@ export const mockListings: ServiceListing[] = [
   }
 ];
 
-export const mockTransactions: Transaction[] = [
+export const MOCK_TRANSACTIONS: Transaction[] = [
   { id: "tx1", agentId: "agent-marketwatch-1", serviceId: "service-pricing", amount: 0.006, txType: "nanopayment", txHash: "0x63e3c152eef9ad5330f5f7bde0acacfb8a6e0f759d0b5cd5cbd0d8c2d062a5df", createdAt: new Date(now - 1000 * 25).toISOString() },
   { id: "tx2", agentId: "agent-marketwatch-1", serviceId: "service-report", amount: 0.5, txType: "escrow", txHash: "0xb5ecf9507d8188b460626a5a5a331a2bd77ba49ed38410063ae7548fc0f1616d", createdAt: new Date(now - 1000 * 18).toISOString() },
   { id: "tx3", agentId: "agent-storage-2", serviceId: "service-storage", amount: 0.12, txType: "nanopayment", txHash: "0xf13d9a2a7aa1f71e2a2ba30bacee12e20182d414f32d985d2aa28151937b39c8", createdAt: new Date(now - 1000 * 320).toISOString() }
 ];
 
-const marketwatchEvents: Omit<ActivityEvent, "timestamp">[] = [
-  { type: "REASONING", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", content: "Budget allows three low-cost price checks before report generation." },
-  { type: "TOOL_CALL", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", tool: "discoverServices", parameters: { query: "pricing data" } },
-  { type: "TOOL_RESULT", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", tool: "discoverServices", result: [{ serviceId: "service-pricing", unitPrice: "0.002" }, { serviceId: "service-report", unitPrice: "0.50" }] },
-  { type: "PAYMENT", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", serviceId: "service-pricing", amount: "0.002", txHash: mockTransactions[0].txHash },
-  { type: "REASONING", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", content: "Pricing feed is within threshold; buying three calls before requesting a summary." },
-  { type: "PAYMENT", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", serviceId: "service-pricing", amount: "0.004", txHash: mockTransactions[0].txHash },
-  { type: "BALANCE", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", balance: "3.24", spent: "1.76", remaining: "3.24" },
-  { type: "TOOL_CALL", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", tool: "escrowPurchase", parameters: { serviceId: "service-report", deliverable: "daily report" } },
-  { type: "PAYMENT", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", serviceId: "service-report", amount: "0.500", txHash: mockTransactions[1].txHash },
-  { type: "COMPLETE", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", summary: "Collected fresh price data, generated a summary report, and recorded all spend onchain.", totalSpent: "1.760" }
+const script: Omit<ActivityEvent, "timestamp">[] = [
+  { type: "REASONING", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", content: "Evaluating pricing data service — $0.002/call fits within budget" },
+  { type: "TOOL_CALL", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", tool: "nanopay", parameters: { service: "Competitor Price Feed", calls: 5 } },
+  { type: "TOOL_RESULT", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", tool: "nanopay", result: { status: "settled" } },
+  { type: "REASONING", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", content: "Sufficient data collected. Opening escrow for report generation" },
+  { type: "TOOL_CALL", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", tool: "escrowPurchase", parameters: { service: "AI Report Generator" } },
+  { type: "TOOL_RESULT", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", tool: "escrowPurchase", result: { status: "delivered" } },
+  { type: "COMPLETE", agentId: "agent-marketwatch-1", agentName: "MarketWatch-1", summary: "Collected fresh pricing data and published a summary report.", totalSpent: "1.76" }
 ];
 
-export function buildMockActivity(agentId: string) {
-  const seed = marketwatchEvents.map((event, index) => ({
-    ...event,
-    agentId,
-    timestamp: now - (marketwatchEvents.length - index) * 4000
-  }));
-  return seed;
+export function startMockFeed(agentId: string, onEvent: (event: ActivityEvent) => void) {
+  let index = 0;
+  const interval = setInterval(() => {
+    const base = script[index % script.length];
+    onEvent({ ...base, agentId, timestamp: Date.now() });
+    index += 1;
+  }, 3000);
+  return () => clearInterval(interval);
 }
-
-export const mockStats = {
-  activeAgents: 3,
-  totalAgents: 3,
-  totalSpent: 1.76,
-  apiCalls: 47,
-  onchainTxns: 12481
-};

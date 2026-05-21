@@ -1,5 +1,5 @@
-import { cn } from "../../lib/utils";
+import { S } from "../../lib/styles";
 
-export function Card({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("card transition-default", className)}>{children}</div>;
+export function Card({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
+  return <div style={{ ...S.card, ...(style || {}) }}>{children}</div>;
 }

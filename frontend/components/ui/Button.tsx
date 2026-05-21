@@ -1,18 +1,27 @@
 import Link from "next/link";
-import { cn } from "../../lib/utils";
+import { S } from "../../lib/styles";
 
-type Props = {
-  children: React.ReactNode;
+export function Button({
+  href,
+  variant = "primary",
+  size = "md",
+  children,
+  onClick,
+  type = "button",
+  fullWidth = false,
+  style
+}: {
   href?: string;
   variant?: "primary" | "ghost";
-  className?: string;
+  size?: "md" | "sm";
+  children: React.ReactNode;
   onClick?: () => void;
   type?: "button" | "submit";
-  disabled?: boolean;
-};
-
-export function Button({ children, href, variant = "primary", className, onClick, type = "button", disabled }: Props) {
-  const classes = cn(variant === "primary" ? "btn-primary" : "btn-ghost", disabled && "opacity-50 pointer-events-none", className);
-  if (href) return <Link href={href} className={classes}>{children}</Link>;
-  return <button type={type} className={classes} onClick={onClick} disabled={disabled}>{children}</button>;
+  fullWidth?: boolean;
+  style?: React.CSSProperties;
+}) {
+  const base = size === "sm" ? (variant === "primary" ? S.btnSmPrimary : S.btnSmGhost) : (variant === "primary" ? S.btnPrimary : S.btnGhost);
+  const merged = { ...base, width: fullWidth ? "100%" : undefined, ...(style || {}) };
+  if (href) return <Link href={href} style={merged}>{children}</Link>;
+  return <button type={type} onClick={onClick} style={merged}>{children}</button>;
 }

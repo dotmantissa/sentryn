@@ -1,77 +1,54 @@
 import { ActivityFeed } from "../../../../components/agent/ActivityFeed";
 import { SpendChart } from "../../../../components/agent/SpendChart";
-import { WalletBalance } from "../../../../components/agent/WalletBalance";
-import { Button } from "../../../../components/ui/Button";
-import { Card } from "../../../../components/ui/Card";
+import { WalletCard } from "../../../../components/agent/WalletCard";
+import { S } from "../../../../lib/styles";
+import { fetchAgent } from "../../../../lib/api";
 import { StatusPill } from "../../../../components/ui/StatusPill";
-import { fetchActivity, fetchAgent, runAgent } from "../../../../lib/api";
-import { formatUSDC, truncateAddress } from "../../../../lib/utils";
-
-const explorerUrl = process.env.NEXT_PUBLIC_ARC_EXPLORER_URL || "https://testnet.arcscan.app";
+import { Button } from "../../../../components/ui/Button";
+import { truncateAddress } from "../../../../lib/utils";
 
 export default async function AgentDetailPage({ params }: { params: { id: string } }) {
-  const [agent, events] = await Promise.all([fetchAgent(params.id), fetchActivity(params.id)]);
-  if (!agent) {
-    return <div className="card p-8">Agent not found.</div>;
-  }
-
+  const agent = await fetchAgent(params.id);
+  if (!agent) return <div>Agent not found</div>;
   return (
-    <div className="grid gap-6 xl:grid-cols-[1.08fr,0.92fr]">
-      <div className="space-y-6">
-        <Card className="p-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+    <div style={{ display: "grid", gridTemplateColumns: "55% 45%", gap: 24 }}>
+      <div>
+        <div style={{ ...S.card, padding: 24 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
             <div>
-              <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-[34px] font-semibold tracking-[-0.03em]">{agent.name}</h1>
+              <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                <div style={{ fontSize: 24, fontWeight: 700 }}>{agent.name}</div>
                 <StatusPill status={agent.status} />
               </div>
-              <p className="mt-4 max-w-[62ch] text-[15px] text-[var(--text-muted)]">{agent.taskDescription}</p>
-              <a className="mono mt-4 inline-block text-[13px] text-[var(--text-muted)] underline" href={`${explorerUrl}/address/${agent.walletAddress}`} target="_blank">
-                {truncateAddress(agent.walletAddress, 10, 8)} ↗
-              </a>
+              <div style={{ color: "var(--text-muted)", marginTop: 8 }}>{agent.taskDescription}</div>
+              <div style={{ fontFamily: "monospace", fontSize: 12, color: "var(--text-faint)", marginTop: 8 }}>{truncateAddress(agent.walletAddress)} ↗</div>
             </div>
-            <form action={async () => { "use server"; await runAgent(agent.id); }}>
-              <Button type="submit">Run Task</Button>
-            </form>
+            <Button>Run Task</Button>
           </div>
-        </Card>
-
-        <WalletBalance agentId={agent.id} walletAddress={agent.walletAddress} />
-        <SpendChart events={events} />
-
-        <Card className="p-5">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-[20px] font-semibold tracking-[-0.03em]">Services Used</h2>
-            <span className="text-[12px] text-[var(--text-faint)]">{agent.transactions?.length || 0} entries</span>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-[13px]">
-              <thead className="text-[var(--text-faint)]">
-                <tr>
-                  <th className="pb-3 font-medium">Service name</th>
-                  <th className="pb-3 font-medium">Pricing model</th>
-                  <th className="pb-3 font-medium">Calls / Units</th>
-                  <th className="pb-3 font-medium">Total Paid</th>
-                  <th className="pb-3 font-medium">Last Used</th>
+        </div>
+        <div style={{ marginTop: 16 }}><WalletCard walletId={agent.walletId} walletAddress={agent.walletAddress} ceiling={agent.budgetCeiling} /></div>
+        <div style={{ marginTop: 16 }}><SpendChart agentId={agent.id} /></div>
+        <div style={{ ...S.card, padding: 24, marginTop: 16 }}>
+          <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 16 }}>Services Used</div>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <thead><tr><th style={{ textAlign: "left", paddingBottom: 12 }}>Service</th><th style={{ textAlign: "left", paddingBottom: 12 }}>Pricing Model</th><th style={{ textAlign: "left", paddingBottom: 12 }}>Calls</th><th style={{ textAlign: "left", paddingBottom: 12 }}>Total Paid</th><th style={{ textAlign: "left", paddingBottom: 12 }}>Last Used</th></tr></thead>
+            <tbody>
+              {(agent.transactions || []).map((tx) => (
+                <tr key={tx.id} style={{ borderTop: "1px solid var(--border)" }}>
+                  <td style={{ padding: "12px 0" }}>{tx.serviceId}</td>
+                  <td>{tx.txType}</td>
+                  <td>1</td>
+                  <td style={{ fontFamily: "monospace" }}>{tx.amount.toFixed(3)}</td>
+                  <td style={{ color: "var(--text-muted)" }}>{new Date(tx.createdAt).toLocaleTimeString()}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {(agent.transactions || []).map((tx) => (
-                  <tr key={tx.id} className="border-t border-[var(--border)]">
-                    <td className="py-3">{tx.serviceId}</td>
-                    <td className="py-3">{tx.txType}</td>
-                    <td className="py-3">1</td>
-                    <td className="py-3">{formatUSDC(tx.amount, 3)}</td>
-                    <td className="py-3">{new Date(tx.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-
-      <ActivityFeed agentId={agent.id} />
+      <div style={{ position: "sticky", top: 80, alignSelf: "start", height: "calc(100vh - 112px)" }}>
+        <ActivityFeed agentId={agent.id} />
+      </div>
     </div>
   );
 }

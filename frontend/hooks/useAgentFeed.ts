@@ -1,83 +1,52 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { fetchActivity } from "../lib/api";
-import { buildMockActivity, type ActivityEvent } from "../lib/mock";
-import { getSocket } from "../lib/socket";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { io, type Socket } from "socket.io-client";
+import { startMockFeed } from "../lib/mock";
+import type { ActivityEvent } from "../lib/types";
+
+const MAX_EVENTS = 200;
 
 export function useAgentFeed(agentId: string) {
   const [events, setEvents] = useState<ActivityEvent[]>([]);
-  const [pendingCount, setPendingCount] = useState(0);
-  const [isConnected, setIsConnected] = useState(process.env.NEXT_PUBLIC_USE_MOCK === "true");
+  const [isConnected, setIsConnected] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const pendingRef = useRef<ActivityEvent[]>([]);
-  const mockTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const socketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
-    let active = true;
-    void fetchActivity(agentId).then((history) => {
-      if (active) setEvents(history.slice(-200));
-    });
-
     if (process.env.NEXT_PUBLIC_USE_MOCK === "true") {
-      const script = buildMockActivity(agentId);
-      let index = 0;
-      mockTimer.current = setInterval(() => {
-        const event = { ...script[index % script.length], timestamp: Date.now() };
-        index += 1;
-        if (isPaused) {
-          pendingRef.current.push(event);
-          setPendingCount(pendingRef.current.length);
-        } else {
-          setEvents((current) => [...current.slice(-199), event]);
-        }
-      }, 1500);
-      return () => {
-        active = false;
-        if (mockTimer.current) clearInterval(mockTimer.current);
-      };
+      setIsConnected(true);
+      return startMockFeed(agentId, (event) => {
+        if (isPaused) pendingRef.current.push(event);
+        else setEvents((prev) => [...prev.slice(-MAX_EVENTS + 1), event]);
+      });
     }
 
-    const socket = getSocket();
-    if (!socket) return;
-    socket.emit("join-agent", agentId);
+    const socket = io(process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000");
+    socketRef.current = socket;
     socket.on("connect", () => setIsConnected(true));
     socket.on("disconnect", () => setIsConnected(false));
-    socket.on("activity", (event: ActivityEvent) => {
-      if (event.agentId !== agentId) return;
-      if (isPaused) {
-        pendingRef.current.push(event);
-        setPendingCount(pendingRef.current.length);
-        return;
-      }
-      setEvents((current) => [...current.slice(-199), event]);
+    socket.emit("join", `agent:${agentId}`);
+    const eventTypes = ["REASONING", "TOOL_CALL", "TOOL_RESULT", "PAYMENT", "BALANCE", "COMPLETE", "ERROR"];
+    eventTypes.forEach((type) => {
+      socket.on(type, (event: ActivityEvent) => {
+        if (isPaused) pendingRef.current.push(event);
+        else setEvents((prev) => [...prev.slice(-MAX_EVENTS + 1), event]);
+      });
     });
-
-    return () => {
-      active = false;
-      socket.emit("leave-agent", agentId);
-      socket.off("activity");
-    };
+    return () => { socket.disconnect(); };
   }, [agentId, isPaused]);
 
-  const controls = useMemo(() => ({
-    pause: () => setIsPaused(true),
-    resume: () => {
-      setIsPaused(false);
-      if (pendingRef.current.length) {
-        setEvents((current) => [...current, ...pendingRef.current].slice(-200));
-        pendingRef.current = [];
-        setPendingCount(0);
-      }
-    }
-  }), []);
+  const pause = useCallback(() => setIsPaused(true), []);
+  const resume = useCallback(() => {
+    setIsPaused(false);
+    setEvents((prev) => {
+      const flushed = [...prev, ...pendingRef.current].slice(-MAX_EVENTS);
+      pendingRef.current = [];
+      return flushed;
+    });
+  }, []);
 
-  return {
-    events,
-    isConnected,
-    isPaused,
-    pendingCount,
-    pause: controls.pause,
-    resume: controls.resume
-  };
+  return { events, isConnected, isPaused, pendingCount: pendingRef.current.length, pause, resume };
 }

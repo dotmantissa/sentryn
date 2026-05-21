@@ -1,61 +1,58 @@
-import { ActivityFeed } from "../../components/agent/ActivityFeed";
 import { AgentCard } from "../../components/agent/AgentCard";
 import { CreateAgentModal } from "../../components/agent/CreateAgentModal";
-import { Card } from "../../components/ui/Card";
-import { Tag } from "../../components/ui/Tag";
+import { FeedItem } from "../../components/agent/FeedItem";
+import { S } from "../../lib/styles";
 import { fetchAgents, fetchStats } from "../../lib/api";
+import { startMockFeed } from "../../lib/mock";
+import type { ActivityEvent } from "../../lib/types";
 
 export default async function DashboardPage() {
   const [agents, stats] = await Promise.all([fetchAgents(), fetchStats()]);
+  const events: ActivityEvent[] = [
+    { type: "PAYMENT", agentId: agents[0]?.id || "a", agentName: "MarketWatch-1", amount: "0.010", serviceId: "Competitor Price Feed", txHash: "0x4f3a", timestamp: Date.now() - 3000 },
+    { type: "REASONING", agentId: agents[0]?.id || "a", agentName: "MarketWatch-1", content: "Opening escrow for report generation", timestamp: Date.now() - 1000 }
+  ];
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 lg:grid-cols-4">
+    <div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
         {[
-          ["Active Agents", String(stats.activeAgents), `of ${Math.max(25, stats.totalAgents)} limit`],
-          ["USDC Spent Today", `$${Number(stats.totalSpent).toFixed(2)}`, "vs $2.10 yesterday"],
-          ["API Calls Today", String(stats.apiCalls), `across ${stats.activeAgents} agents`],
-          ["Onchain Txns", String(stats.onchainTxns ?? 12481), "Arc testnet"]
+          ["Active Agents", `${stats.activeAgents}`, "of 25 limit"],
+          ["USDC Spent Today", `${Number(stats.totalSpent).toFixed(2)}`, "vs yesterday"],
+          ["API Calls Today", `${stats.apiCalls}`, "across all agents"],
+          ["Onchain Txns", `${stats.onchainTxns ?? 12481}`, "Arc testnet"]
         ].map(([label, value, sub]) => (
-          <Card key={label} className="p-5">
-            <div className="text-[11px] uppercase tracking-[0.08em] text-[var(--text-faint)]">{label}</div>
-            <div className="mt-3 text-[36px] font-semibold tracking-[-0.03em]">{value}</div>
-            <div className="mt-2 text-[12px] text-[var(--text-muted)]">{sub}</div>
-          </Card>
+          <div key={label} style={{ ...S.card, padding: 20 }}>
+            <div style={S.label}>{label}</div>
+            <div style={{ fontSize: 36, fontWeight: 600, letterSpacing: "-0.03em" }}>{value}</div>
+            <div style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 4 }}>{sub}</div>
+          </div>
         ))}
       </div>
-
-      <div className="grid gap-6 lg:grid-cols-[1.4fr,0.9fr]">
-        <section>
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h2 className="text-[24px] font-semibold tracking-[-0.03em]">Your Agents</h2>
-              <p className="text-[13px] text-[var(--text-muted)]">Budget-aware AI workers with their own wallets.</p>
-            </div>
-            <CreateAgentModal triggerLabel="New Agent" />
+      <div style={{ display: "grid", gridTemplateColumns: "60% 40%", gap: 24, marginTop: 28 }}>
+        <div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+            <div style={{ fontSize: 16, fontWeight: 600 }}>Your Agents</div>
+            <CreateAgentModal />
           </div>
-          <div className="grid gap-4">
-            {agents.map((agent) => <AgentCard key={agent.id} agent={agent} />)}
+          <div style={{ display: "grid", gap: 16 }}>
+            {agents.map((agent) => <AgentCard key={agent.id} agent={agent} compact />)}
           </div>
-        </section>
-
-        <section>
-          <Card className="p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <h2 className="text-[24px] font-semibold tracking-[-0.03em]">Recent Activity</h2>
-                <p className="mt-1 flex items-center gap-2 text-[12px] text-[var(--text-faint)]">
-                  <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-[var(--accent-mid)]" />
-                  Live
-                </p>
+        </div>
+        <div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+            <div style={{ fontSize: 16, fontWeight: 600 }}>Recent Activity</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--text-muted)" }}><span className="live-pulse">●</span>live</div>
+          </div>
+          <div style={{ ...S.card, padding: 14, maxHeight: 500, overflow: "auto" }}>
+            {events.map((event, index) => (
+              <div key={index} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+                <span style={{ background: "var(--accent-light)", color: "var(--accent)", fontSize: 11, padding: "2px 8px", borderRadius: 999 }}>[{event.agentName}]</span>
+                <div style={{ flex: 1 }}><FeedItem event={event} /></div>
               </div>
-              <Tag>Global</Tag>
-            </div>
-            <div className="max-h-[500px] overflow-y-auto">
-              <ActivityFeed agentId={agents[0]?.id || "agent-marketwatch-1"} />
-            </div>
-          </Card>
-        </section>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

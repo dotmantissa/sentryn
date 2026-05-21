@@ -1,24 +1,21 @@
 "use client";
 
+import { S } from "../../lib/styles";
+
 export function Modal({
   open,
-  title,
-  children,
-  onClose
+  onClose,
+  children
 }: {
   open: boolean;
-  title: string;
-  children: React.ReactNode;
   onClose: () => void;
+  children: React.ReactNode;
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
-      <div className="card w-full max-w-[480px] bg-white p-6 shadow-[var(--shadow-md)]">
-        <div className="mb-5 flex items-center justify-between">
-          <h3 className="text-[24px] font-semibold tracking-[-0.03em]">{title}</h3>
-          <button onClick={onClose} className="text-[var(--text-muted)]">Close</button>
-        </div>
+    <div style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,.35)", padding: 20 }}>
+      <div style={{ ...S.card, boxShadow: "var(--shadow-md)", width: "100%", maxWidth: 480, padding: 32, position: "relative" }}>
+        <button onClick={onClose} style={{ position: "absolute", top: 16, right: 16, background: "transparent", border: "none", cursor: "pointer", color: "var(--text-muted)", fontSize: 20 }}>×</button>
         {children}
       </div>
     </div>

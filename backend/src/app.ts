@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { createAgentsRouter } from "./api/agents.js";
+import { createDemoServicesRouter } from "./api/demoServices.js";
 import { createMarketplaceRouter } from "./api/marketplace.js";
 import { createTasksRouter } from "./api/tasks.js";
 import { createWalletsRouter } from "./api/wallets.js";
@@ -38,6 +39,7 @@ export function createApp(io?: SocketLikeEmitter) {
   app.use("/api/tasks", createTasksRouter(emitter));
   app.use("/api/marketplace", createMarketplaceRouter());
   app.use("/api/wallets", createWalletsRouter());
+  app.use("/api/demo", createDemoServicesRouter());
 
   app.use((error: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     res.status(500).json({
@@ -47,4 +49,3 @@ export function createApp(io?: SocketLikeEmitter) {
 
   return app;
 }
-

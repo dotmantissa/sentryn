@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:4000";
+const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "https://sentryn.vercel.app";
 
 export function CreateAgentModal() {
   const [open, setOpen] = useState(false);
@@ -63,4 +63,3 @@ export function CreateAgentModal() {
     </>
   );
 }
-

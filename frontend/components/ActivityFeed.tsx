@@ -12,7 +12,7 @@ type EventItem =
   | { type: "COMPLETE"; summary: string; totalSpent: string; timestamp: number }
   | { type: "ERROR"; message: string; timestamp: number };
 
-const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:4000";
+const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "https://sentryn.vercel.app";
 const explorerUrl = process.env.NEXT_PUBLIC_ARC_EXPLORER_URL || "https://testnet.arcscan.app";
 
 export function ActivityFeed({ agentId }: { agentId: string }) {

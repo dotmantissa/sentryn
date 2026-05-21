@@ -1,6 +1,6 @@
 import { MarketplaceListing } from "../../../components/MarketplaceListing";
 
-const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:4000";
+const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "https://sentryn.vercel.app";
 
 async function getMarketplace() {
   const response = await fetch(`${backendUrl}/api/marketplace`, { cache: "no-store" });
@@ -25,4 +25,3 @@ export default async function MarketplacePage() {
     </main>
   );
 }
-

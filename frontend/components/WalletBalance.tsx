@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:4000";
+const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "https://sentryn.vercel.app";
 
 export function WalletBalance({ agentId }: { agentId: string }) {
   const [balance, setBalance] = useState({ balance: "0", spent: "0", remaining: "0" });
@@ -35,4 +35,3 @@ export function WalletBalance({ agentId }: { agentId: string }) {
     </div>
   );
 }
-

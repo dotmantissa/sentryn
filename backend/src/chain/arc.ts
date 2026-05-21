@@ -1,12 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { ethers } from "ethers";
-import AgentRegistryArtifact from "../../../contracts/artifacts/AgentRegistry.json";
-import ServiceMarketplaceArtifact from "../../../contracts/artifacts/ServiceMarketplace.json";
-import NanopaymentChannelArtifact from "../../../contracts/artifacts/NanopaymentChannel.json";
-import AgentEscrowArtifact from "../../../contracts/artifacts/AgentEscrow.json";
-import CreditLedgerArtifact from "../../../contracts/artifacts/CreditLedger.json";
-import IERC20Artifact from "../../../contracts/artifacts/IERC20.json";
 import { env } from "../config.js";
 
 const execFileAsync = promisify(execFile);
@@ -15,13 +9,52 @@ const fallbackRpcUrls = [
   "https://rpc.quicknode.testnet.arc.network"
 ].filter((value, index, all) => Boolean(value) && all.indexOf(value) === index);
 
+const agentRegistryAbi = [
+  "function registerAgent(bytes32 agentId,address walletAddress,uint256 budgetCeiling,string metadataURI)",
+  "function recordSpend(bytes32 agentId,uint256 amount)",
+  "function agents(bytes32 agentId) view returns (address owner,address walletAddress,uint256 budgetCeiling,uint256 totalSpent,bool active,string metadataURI)"
+];
+
+const serviceMarketplaceAbi = [
+  "function getAllListings() view returns (bytes32[])",
+  "function getListingDetails(bytes32 serviceId) view returns ((address provider,string name,string description,string endpointURL,uint8 model,uint256 unitPrice,bool active,uint256 totalRevenue))"
+];
+
+const nanopaymentChannelAbi = [
+  "function openChannel(bytes32 channelId,bytes32 agentId,bytes32 serviceId,address providerWallet,uint256 deposit,uint256 duration)",
+  "function settleChannel(bytes32 channelId,uint256 totalOwed,bytes agentSignature)",
+  "function reclaimExpiredChannel(bytes32 channelId)",
+  "function channels(bytes32 channelId) view returns (bytes32 agentId,address agentWallet,bytes32 serviceId,address providerWallet,uint256 deposited,uint256 settled,uint256 expiry,bool closed)"
+];
+
+const agentEscrowAbi = [
+  "function createDeal(bytes32 dealId,bytes32 agentId,bytes32 serviceId,address providerWallet,uint256 amount)",
+  "function submitDeliverable(bytes32 dealId,bytes32 deliverableHash)",
+  "function releaseFunds(bytes32 dealId)",
+  "function disputeDeal(bytes32 dealId)",
+  "function autoRelease(bytes32 dealId)",
+  "function deals(bytes32 dealId) view returns (bytes32 agentId,address agentWallet,bytes32 serviceId,address providerWallet,uint256 amount,bytes32 deliverableHash,uint8 status,uint256 createdAt,uint256 releaseAfter)"
+];
+
+const creditLedgerAbi = [
+  "function record(bytes32 agentId,bytes32 serviceId,uint256 amount,uint8 txType,bytes32 txHash)",
+  "function getHistory(bytes32 agentId) view returns ((bytes32 agentId,bytes32 serviceId,uint256 amount,uint8 txType,bytes32 txHash,uint256 timestamp)[])",
+  "function getTotalSpend(bytes32 agentId) view returns (uint256)",
+  "function getSpendByService(bytes32 agentId,bytes32 serviceId) view returns (uint256)"
+];
+
+const erc20Abi = [
+  "function balanceOf(address owner) view returns (uint256)",
+  "function approve(address spender,uint256 amount) returns (bool)"
+];
+
 const abiMap = {
-  AgentRegistry: AgentRegistryArtifact.abi,
-  ServiceMarketplace: ServiceMarketplaceArtifact.abi,
-  NanopaymentChannel: NanopaymentChannelArtifact.abi,
-  AgentEscrow: AgentEscrowArtifact.abi,
-  CreditLedger: CreditLedgerArtifact.abi,
-  IERC20: IERC20Artifact.abi
+  AgentRegistry: agentRegistryAbi,
+  ServiceMarketplace: serviceMarketplaceAbi,
+  NanopaymentChannel: nanopaymentChannelAbi,
+  AgentEscrow: agentEscrowAbi,
+  CreditLedger: creditLedgerAbi,
+  IERC20: erc20Abi
 } as const;
 
 function getWallet() {

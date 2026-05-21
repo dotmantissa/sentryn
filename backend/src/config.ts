@@ -5,7 +5,8 @@ const envSchema = z.object({
   ARC_RPC_URL: z.string().url().default("https://rpc.testnet.arc.network"),
   ARC_CHAIN_ID: z.coerce.number().default(5042002),
   ARC_EXPLORER_URL: z.string().url().default("https://testnet.arcscan.app"),
-  BACKEND_URL: z.string().url().default("http://localhost:4000"),
+  BACKEND_URL: z.string().optional(),
+  VERCEL_URL: z.string().optional(),
   CIRCLE_API_KEY: z.string().optional(),
   CIRCLE_ENTITY_SECRET: z.string().optional(),
   CIRCLE_ENTITY_SECRET_CIPHERTEXT: z.string().optional(),
@@ -19,10 +20,20 @@ const envSchema = z.object({
   NANOPAYMENT_CHANNEL_ADDRESS: z.string().optional(),
   AGENT_ESCROW_ADDRESS: z.string().optional(),
   CREDIT_LEDGER_ADDRESS: z.string().optional(),
-  PRICING_API_URL: z.string().url().default("http://localhost:3101"),
-  REPORT_GENERATOR_URL: z.string().url().default("http://localhost:3102"),
-  STORAGE_API_URL: z.string().url().default("http://localhost:3103")
+  PRICING_API_URL: z.string().optional(),
+  REPORT_GENERATOR_URL: z.string().optional(),
+  STORAGE_API_URL: z.string().optional()
 });
 
-export const env = envSchema.parse(process.env);
+const parsed = envSchema.parse(process.env);
+const derivedBackendUrl =
+  parsed.BACKEND_URL ||
+  (parsed.VERCEL_URL ? `https://${parsed.VERCEL_URL}` : "http://localhost:4000");
 
+export const env = {
+  ...parsed,
+  BACKEND_URL: derivedBackendUrl,
+  PRICING_API_URL: parsed.PRICING_API_URL || `${derivedBackendUrl}/api/demo/pricing`,
+  REPORT_GENERATOR_URL: parsed.REPORT_GENERATOR_URL || `${derivedBackendUrl}/api/demo/report`,
+  STORAGE_API_URL: parsed.STORAGE_API_URL || `${derivedBackendUrl}/api/demo/storage`
+};

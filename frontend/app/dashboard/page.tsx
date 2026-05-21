@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AgentCard } from "../../components/AgentCard";
 import { CreateAgentModal } from "../../components/CreateAgentModal";
 
-const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:4000";
+const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "https://sentryn.vercel.app";
 
 async function getAgents() {
   const response = await fetch(`${backendUrl}/api/agents`, { cache: "no-store" });

@@ -1,0 +1,15 @@
+.env
+.env.local
+.env.*.local
+node_modules
+.next
+dist
+coverage
+artifacts
+cache
+typechain-types
+deployments.json
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+*.log
+

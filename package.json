@@ -1,0 +1,19 @@
+{
+  "name": "sentryn",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "contracts",
+    "backend",
+    "frontend",
+    "demo-services/pricing-api",
+    "demo-services/report-generator",
+    "demo-services/storage-api"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace backend",
+    "build": "npm run build --workspace contracts && npm run build --workspace backend && npm run build --workspace frontend",
+    "test": "npm run test --workspace contracts"
+  }
+}
+

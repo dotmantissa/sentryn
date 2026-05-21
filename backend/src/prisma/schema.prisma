@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Agent {
+  id              String      @id
+  name            String
+  ownerId         String
+  walletId        String      @unique
+  walletAddress   String      @unique
+  budgetCeiling   Float
+  taskDescription String
+  status          AgentStatus @default(IDLE)
+  createdAt       DateTime    @default(now())
+}
+
+enum AgentStatus {
+  IDLE
+  RUNNING
+  PAUSED
+  COMPLETED
+  BUDGET_EXHAUSTED
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  agentId     String
+  description String
+  status      TaskStatus @default(QUEUED)
+  result      String?
+  iterations  Int        @default(0)
+  startedAt   DateTime?
+  completedAt DateTime?
+}
+
+enum TaskStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  taskId    String
+  type      String
+  content   Json
+  timestamp DateTime @default(now())
+}
+
+model Transaction {
+  id        String   @id @default(cuid())
+  agentId   String
+  serviceId String
+  amount    Float
+  txType    String
+  txHash    String
+  onchainId String?
+  createdAt DateTime @default(now())
+}
+

@@ -1,0 +1,261 @@
+{
+  "agents": [
+    {
+      "id": "353f70d4-e383-474a-aa51-795db1a458ad",
+      "name": "Pricing Scout",
+      "ownerId": "demo-user",
+      "walletId": "demo-wallet-353f70d4-e383-474a-aa51-795db1a458ad",
+      "walletAddress": "0xBC1399c55538eC034d4Da550C03c34Ae0C357f53",
+      "budgetCeiling": 50,
+      "taskDescription": "Monitor competitor pricing daily and generate a report.",
+      "metadataURI": "data:application/json,%7B%22name%22%3A%22Pricing%20Scout%22%2C%22taskDescription%22%3A%22Monitor%20competitor%20pricing%20daily%20and%20generate%20a%20report.%22%7D",
+      "createdAt": "2026-05-21T10:01:20.500Z",
+      "spent": 0.506,
+      "status": "COMPLETED"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "91d0897d-13d6-47eb-ae6d-e972398e899f",
+      "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+      "description": "Monitor competitor pricing daily and generate a report.",
+      "status": "COMPLETED",
+      "iterations": 0,
+      "startedAt": "2026-05-21T10:01:31.044Z",
+      "completedAt": "2026-05-21T10:02:05.421Z"
+    }
+  ],
+  "transactions": {
+    "353f70d4-e383-474a-aa51-795db1a458ad": [
+      {
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "serviceId": "0x839c7afac248d80d20b10ae10ece38619bf9e5094e88a840db2ec23fecd4c59e",
+        "amount": 0.006,
+        "txType": "nanopayment",
+        "txHash": "0x63e3c152eef9ad5330f5f7bde0acacfb8a6e0f759d0b5cd5cbd0d8c2d062a5df",
+        "id": "e12bf858-d86d-4ca7-bec0-b92fe9bdec1f",
+        "createdAt": "2026-05-21T10:01:47.811Z"
+      },
+      {
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "serviceId": "0x34aa784a9afbd7a07c2f09796aad1ebde87fdc84dbd731d199d590d266a09a3a",
+        "amount": 0.5,
+        "txType": "escrow",
+        "txHash": "0xb5ecf9507d8188b460626a5a5a331a2bd77ba49ed38410063ae7548fc0f1616d",
+        "id": "a37ccd44-f1e1-4d98-bd0a-6b69f0c89c51",
+        "createdAt": "2026-05-21T10:02:05.417Z"
+      }
+    ]
+  },
+  "activities": {
+    "353f70d4-e383-474a-aa51-795db1a458ad": [
+      {
+        "type": "REASONING",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "content": "I need to verify available USDC before taking any paid action.",
+        "timestamp": 1779357691045
+      },
+      {
+        "type": "TOOL_CALL",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "tool": "checkBalance",
+        "parameters": {},
+        "timestamp": 1779357691045
+      },
+      {
+        "type": "BALANCE",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "balance": "14.030193",
+        "spent": "0.000000",
+        "remaining": "50.000000",
+        "timestamp": 1779357691811
+      },
+      {
+        "type": "TOOL_RESULT",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "tool": "checkBalance",
+        "result": {
+          "balance": "14.030193",
+          "spent": "0.000000",
+          "remaining": "50.000000"
+        },
+        "timestamp": 1779357691811
+      },
+      {
+        "type": "REASONING",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "content": "I should discover a low-cost pricing feed before paying for data.",
+        "timestamp": 1779357691815
+      },
+      {
+        "type": "TOOL_CALL",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "tool": "discoverServices",
+        "parameters": {
+          "query": "pricing"
+        },
+        "timestamp": 1779357691815
+      },
+      {
+        "type": "TOOL_RESULT",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "tool": "discoverServices",
+        "result": [
+          {
+            "serviceId": "0x839c7afac248d80d20b10ae10ece38619bf9e5094e88a840db2ec23fecd4c59e",
+            "provider": "0xBC1399c55538eC034d4Da550C03c34Ae0C357f53",
+            "name": "Competitor Price Feed",
+            "description": "Competitive pricing API with pay-per-call responses.",
+            "endpointURL": "http://localhost:3101",
+            "pricingModel": "PerCall",
+            "unitPrice": "0.002",
+            "totalRevenue": "0.0",
+            "active": true
+          }
+        ],
+        "timestamp": 1779357693379
+      },
+      {
+        "type": "REASONING",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "content": "The pricing API is a cheap metered service that fits nanopayments.",
+        "timestamp": 1779357693379
+      },
+      {
+        "type": "TOOL_CALL",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "tool": "nanopay",
+        "parameters": {
+          "serviceId": "",
+          "numCalls": 3
+        },
+        "timestamp": 1779357693379
+      },
+      {
+        "type": "PAYMENT",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "serviceId": "0x839c7afac248d80d20b10ae10ece38619bf9e5094e88a840db2ec23fecd4c59e",
+        "amount": "0.006000",
+        "txHash": "0x63e3c152eef9ad5330f5f7bde0acacfb8a6e0f759d0b5cd5cbd0d8c2d062a5df",
+        "timestamp": 1779357707812
+      },
+      {
+        "type": "TOOL_RESULT",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "tool": "nanopay",
+        "result": {
+          "channelId": "0x544a40d6eb4cd3c9563c264503c22ae1472e51bb02edf587984c06a6d596c16a",
+          "callResults": [
+            {
+              "competitor": "Acme",
+              "price": 16.79
+            },
+            {
+              "competitor": "Acme",
+              "price": 25.87
+            },
+            {
+              "competitor": "Acme",
+              "price": 41.97
+            }
+          ],
+          "totalPaid": "0.006000",
+          "txHash": "0x63e3c152eef9ad5330f5f7bde0acacfb8a6e0f759d0b5cd5cbd0d8c2d062a5df"
+        },
+        "timestamp": 1779357707813
+      },
+      {
+        "type": "REASONING",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "content": "I should find a one-off deliverable service for the final output.",
+        "timestamp": 1779357707813
+      },
+      {
+        "type": "TOOL_CALL",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "tool": "discoverServices",
+        "parameters": {
+          "query": "report"
+        },
+        "timestamp": 1779357707813
+      },
+      {
+        "type": "TOOL_RESULT",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "tool": "discoverServices",
+        "result": [
+          {
+            "serviceId": "0x34aa784a9afbd7a07c2f09796aad1ebde87fdc84dbd731d199d590d266a09a3a",
+            "provider": "0xBC1399c55538eC034d4Da550C03c34Ae0C357f53",
+            "name": "AI Report Generator",
+            "description": "Flat-fee markdown report generation for market monitoring.",
+            "endpointURL": "http://localhost:3102",
+            "pricingModel": "FlatFee",
+            "unitPrice": "0.5",
+            "totalRevenue": "0.0",
+            "active": true
+          }
+        ],
+        "timestamp": 1779357709379
+      },
+      {
+        "type": "REASONING",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "content": "A report is a one-off deliverable and belongs in escrow.",
+        "timestamp": 1779357709379
+      },
+      {
+        "type": "TOOL_CALL",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "tool": "escrowPurchase",
+        "parameters": {
+          "serviceId": "",
+          "deliverable": "Generate a competitor pricing summary report."
+        },
+        "timestamp": 1779357709379
+      },
+      {
+        "type": "PAYMENT",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "serviceId": "0x34aa784a9afbd7a07c2f09796aad1ebde87fdc84dbd731d199d590d266a09a3a",
+        "amount": "0.500000",
+        "txHash": "0xb5ecf9507d8188b460626a5a5a331a2bd77ba49ed38410063ae7548fc0f1616d",
+        "timestamp": 1779357725418
+      },
+      {
+        "type": "TOOL_RESULT",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "tool": "escrowPurchase",
+        "result": {
+          "dealId": "0x4330f57d377a6b8996a77667bd7d1db334d3fddb1969602542e317a3131b6edc",
+          "deliverableContent": "# Competitor Pricing Report\n\nDeliverable: Generate a competitor pricing summary report.\n\n- Acme: $19.99\n- Globex: $21.49\n- Initech: $18.75\n\nRecommendation: maintain current pricing and monitor Acme daily.",
+          "amountPaid": "0.500000",
+          "txHash": "0xb5ecf9507d8188b460626a5a5a331a2bd77ba49ed38410063ae7548fc0f1616d"
+        },
+        "timestamp": 1779357725418
+      },
+      {
+        "type": "REASONING",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "content": "The task objectives have been completed within budget.",
+        "timestamp": 1779357725419
+      },
+      {
+        "type": "TOOL_CALL",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "tool": "complete",
+        "parameters": {
+          "summary": "Discovered services, collected pricing data, and purchased a final report."
+        },
+        "timestamp": 1779357725419
+      },
+      {
+        "type": "COMPLETE",
+        "agentId": "353f70d4-e383-474a-aa51-795db1a458ad",
+        "summary": "Discovered services, collected pricing data, and purchased a final report.",
+        "totalSpent": "0.506000",
+        "timestamp": 1779357725420
+      }
+    ]
+  }
+}

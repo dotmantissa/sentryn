@@ -1,0 +1,21 @@
+{
+  "name": "@sentryn/contracts",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "build": "node scripts/compile.js",
+    "test": "node test/Sentryn.smoke.js",
+    "deploy": "node scripts/deploy.js",
+    "seed": "node scripts/seed.js"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "@openzeppelin/contracts": "^5.1.0",
+    "chai": "^4.5.0",
+    "dotenv": "^16.4.5",
+    "ethers": "^6.13.2",
+    "hardhat": "^2.22.10",
+    "mocha": "^10.7.3",
+    "typescript": "^5.5.4"
+  }
+}

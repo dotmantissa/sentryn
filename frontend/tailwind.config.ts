@@ -3,24 +3,25 @@ import type { Config } from "tailwindcss";
 export default {
   content: [
     "./app/**/*.{ts,tsx}",
-    "./components/**/*.{ts,tsx}"
+    "./components/**/*.{ts,tsx}",
+    "./hooks/**/*.{ts,tsx}",
+    "./lib/**/*.{ts,tsx}"
   ],
   theme: {
     extend: {
       colors: {
-        ink: "#10151f",
-        mist: "#edf3f8",
-        signal: "#12b981",
-        amber: "#f59e0b",
-        alert: "#ef4444",
-        ocean: "#1d4ed8"
+        bg: "var(--bg)",
+        card: "var(--bg-card)",
+        text: "var(--text)",
+        accent: "var(--accent)",
+        "accent-light": "var(--accent-light)",
+        "accent-mid": "var(--accent-mid)"
       },
       fontFamily: {
-        sans: ["'Space Grotesk'", "system-ui", "sans-serif"],
-        mono: ["'IBM Plex Mono'", "monospace"]
+        sans: ["var(--font-body)"],
+        serif: ["var(--font-serif)"]
       }
     }
   },
   plugins: []
 } satisfies Config;
-

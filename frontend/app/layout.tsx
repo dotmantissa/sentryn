@@ -1,16 +1,15 @@
-import "./globals.css";
+import "../styles/globals.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Sentryn",
-  description: "Agentic economy dashboard for Arc"
+  description: "Autonomous AI agent payments on Arc with Circle"
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className="page-shell">{children}</body>
     </html>
   );
 }
-

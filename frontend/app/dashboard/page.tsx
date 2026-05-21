@@ -1,54 +1,62 @@
-import Link from "next/link";
-import { AgentCard } from "../../components/AgentCard";
-import { CreateAgentModal } from "../../components/CreateAgentModal";
-
-const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "https://sentryn.vercel.app";
-
-async function getAgents() {
-  const response = await fetch(`${backendUrl}/api/agents`, { cache: "no-store" });
-  if (!response.ok) {
-    return [];
-  }
-  return response.json();
-}
-
-async function getStats() {
-  const response = await fetch(`${backendUrl}/api/stats`, { cache: "no-store" });
-  if (!response.ok) {
-    return {
-      activeAgents: 0,
-      totalSpent: 0,
-      apiCalls: 0
-    };
-  }
-  return response.json();
-}
+import { ActivityFeed } from "../../components/agent/ActivityFeed";
+import { AgentCard } from "../../components/agent/AgentCard";
+import { CreateAgentModal } from "../../components/agent/CreateAgentModal";
+import { Card } from "../../components/ui/Card";
+import { Tag } from "../../components/ui/Tag";
+import { fetchAgents, fetchStats } from "../../lib/api";
 
 export default async function DashboardPage() {
-  const agents = await getAgents();
-  const stats = await getStats();
+  const [agents, stats] = await Promise.all([fetchAgents(), fetchStats()]);
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-10">
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <p className="text-sm uppercase tracking-[0.3em] text-ocean">Sentryn Command</p>
-          <h1 className="text-4xl font-bold">Dashboard</h1>
-        </div>
-        <CreateAgentModal />
-      </div>
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-3xl bg-white/70 p-5 shadow-sm"><p className="text-sm text-slate-500">Active agents</p><p className="mt-2 text-3xl font-semibold">{stats.activeAgents}</p></div>
-        <div className="rounded-3xl bg-white/70 p-5 shadow-sm"><p className="text-sm text-slate-500">USDC spent today</p><p className="mt-2 text-3xl font-semibold">{Number(stats.totalSpent || 0).toFixed(2)}</p></div>
-        <div className="rounded-3xl bg-white/70 p-5 shadow-sm"><p className="text-sm text-slate-500">API calls executed</p><p className="mt-2 text-3xl font-semibold">{stats.apiCalls}</p></div>
-      </div>
-      <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {agents.map((agent: { id: string; name: string; status: string; budgetCeiling: number; spent: number }) => (
-          <Link key={agent.id} href={`/dashboard/agents/${agent.id}`}>
-            <AgentCard agent={agent} />
-          </Link>
+    <div className="space-y-6">
+      <div className="grid gap-4 lg:grid-cols-4">
+        {[
+          ["Active Agents", String(stats.activeAgents), `of ${Math.max(25, stats.totalAgents)} limit`],
+          ["USDC Spent Today", `$${Number(stats.totalSpent).toFixed(2)}`, "vs $2.10 yesterday"],
+          ["API Calls Today", String(stats.apiCalls), `across ${stats.activeAgents} agents`],
+          ["Onchain Txns", String(stats.onchainTxns ?? 12481), "Arc testnet"]
+        ].map(([label, value, sub]) => (
+          <Card key={label} className="p-5">
+            <div className="text-[11px] uppercase tracking-[0.08em] text-[var(--text-faint)]">{label}</div>
+            <div className="mt-3 text-[36px] font-semibold tracking-[-0.03em]">{value}</div>
+            <div className="mt-2 text-[12px] text-[var(--text-muted)]">{sub}</div>
+          </Card>
         ))}
       </div>
-    </main>
+
+      <div className="grid gap-6 lg:grid-cols-[1.4fr,0.9fr]">
+        <section>
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-[24px] font-semibold tracking-[-0.03em]">Your Agents</h2>
+              <p className="text-[13px] text-[var(--text-muted)]">Budget-aware AI workers with their own wallets.</p>
+            </div>
+            <CreateAgentModal triggerLabel="New Agent" />
+          </div>
+          <div className="grid gap-4">
+            {agents.map((agent) => <AgentCard key={agent.id} agent={agent} />)}
+          </div>
+        </section>
+
+        <section>
+          <Card className="p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-[24px] font-semibold tracking-[-0.03em]">Recent Activity</h2>
+                <p className="mt-1 flex items-center gap-2 text-[12px] text-[var(--text-faint)]">
+                  <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-[var(--accent-mid)]" />
+                  Live
+                </p>
+              </div>
+              <Tag>Global</Tag>
+            </div>
+            <div className="max-h-[500px] overflow-y-auto">
+              <ActivityFeed agentId={agents[0]?.id || "agent-marketwatch-1"} />
+            </div>
+          </Card>
+        </section>
+      </div>
+    </div>
   );
 }

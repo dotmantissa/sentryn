@@ -1,67 +1,77 @@
-import { ActivityFeed } from "../../../../components/ActivityFeed";
-import { RunTaskButton } from "../../../../components/RunTaskButton";
-import { WalletBalance } from "../../../../components/WalletBalance";
+import { ActivityFeed } from "../../../../components/agent/ActivityFeed";
+import { SpendChart } from "../../../../components/agent/SpendChart";
+import { WalletBalance } from "../../../../components/agent/WalletBalance";
+import { Button } from "../../../../components/ui/Button";
+import { Card } from "../../../../components/ui/Card";
+import { StatusPill } from "../../../../components/ui/StatusPill";
+import { fetchActivity, fetchAgent, runAgent } from "../../../../lib/api";
+import { formatUSDC, truncateAddress } from "../../../../lib/utils";
 
-const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "https://sentryn.vercel.app";
 const explorerUrl = process.env.NEXT_PUBLIC_ARC_EXPLORER_URL || "https://testnet.arcscan.app";
 
-async function getAgent(id: string) {
-  const response = await fetch(`${backendUrl}/api/agents/${id}`, { cache: "no-store" });
-  if (!response.ok) {
-    return null;
-  }
-  return response.json();
-}
-
 export default async function AgentDetailPage({ params }: { params: { id: string } }) {
-  const agent = await getAgent(params.id);
+  const [agent, events] = await Promise.all([fetchAgent(params.id), fetchActivity(params.id)]);
   if (!agent) {
-    return <main className="p-10">Agent not found.</main>;
+    return <div className="card p-8">Agent not found.</div>;
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-6 py-10">
-      <div className="grid gap-6 xl:grid-cols-[1.2fr,0.8fr]">
-        <section className="rounded-[32px] bg-white/70 p-6 shadow-sm">
-          <div className="flex items-start justify-between">
+    <div className="grid gap-6 xl:grid-cols-[1.08fr,0.92fr]">
+      <div className="space-y-6">
+        <Card className="p-6">
+          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div>
-              <p className="text-sm uppercase tracking-[0.3em] text-ocean">{agent.status}</p>
-              <h1 className="mt-2 text-4xl font-bold">{agent.name}</h1>
-              <a className="mt-3 inline-block text-sm text-slate-500 underline" href={`${explorerUrl}/address/${agent.walletAddress}`} target="_blank">
-                {agent.walletAddress}
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-[34px] font-semibold tracking-[-0.03em]">{agent.name}</h1>
+                <StatusPill status={agent.status} />
+              </div>
+              <p className="mt-4 max-w-[62ch] text-[15px] text-[var(--text-muted)]">{agent.taskDescription}</p>
+              <a className="mono mt-4 inline-block text-[13px] text-[var(--text-muted)] underline" href={`${explorerUrl}/address/${agent.walletAddress}`} target="_blank">
+                {truncateAddress(agent.walletAddress, 10, 8)} ↗
               </a>
             </div>
-            <RunTaskButton agentId={params.id} />
+            <form action={async () => { "use server"; await runAgent(agent.id); }}>
+              <Button type="submit">Run Task</Button>
+            </form>
           </div>
-          <div className="mt-6 h-3 rounded-full bg-slate-200">
-            <div
-              className="h-3 rounded-full bg-gradient-to-r from-ocean to-signal"
-              style={{ width: `${Math.min((agent.spent / agent.budgetCeiling) * 100, 100)}%` }}
-            />
+        </Card>
+
+        <WalletBalance agentId={agent.id} walletAddress={agent.walletAddress} />
+        <SpendChart events={events} />
+
+        <Card className="p-5">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-[20px] font-semibold tracking-[-0.03em]">Services Used</h2>
+            <span className="text-[12px] text-[var(--text-faint)]">{agent.transactions?.length || 0} entries</span>
           </div>
-          <p className="mt-2 text-sm text-slate-500">
-            {agent.spent.toFixed(2)} / {agent.budgetCeiling.toFixed(2)} USDC spent
-          </p>
-          <div className="mt-8">
-            <ActivityFeed agentId={agent.id} />
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-[13px]">
+              <thead className="text-[var(--text-faint)]">
+                <tr>
+                  <th className="pb-3 font-medium">Service name</th>
+                  <th className="pb-3 font-medium">Pricing model</th>
+                  <th className="pb-3 font-medium">Calls / Units</th>
+                  <th className="pb-3 font-medium">Total Paid</th>
+                  <th className="pb-3 font-medium">Last Used</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(agent.transactions || []).map((tx) => (
+                  <tr key={tx.id} className="border-t border-[var(--border)]">
+                    <td className="py-3">{tx.serviceId}</td>
+                    <td className="py-3">{tx.txType}</td>
+                    <td className="py-3">1</td>
+                    <td className="py-3">{formatUSDC(tx.amount, 3)}</td>
+                    <td className="py-3">{new Date(tx.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </section>
-        <section className="space-y-6">
-          <WalletBalance agentId={agent.id} />
-          <div className="rounded-3xl bg-white/70 p-5 shadow-sm">
-            <h2 className="text-xl font-semibold">Purchases</h2>
-            <div className="mt-4 space-y-3">
-              {agent.transactions.map((tx: { id: string; txType: string; amount: number; txHash: string }) => (
-                <div key={tx.id} className="rounded-2xl border border-slate-200 p-4">
-                  <p className="font-medium">{tx.txType}</p>
-                  <p className="text-sm text-slate-500">{tx.amount.toFixed(6)} USDC</p>
-                  <a className="text-sm underline" href={`${explorerUrl}/tx/${tx.txHash}`} target="_blank">{tx.txHash.slice(0, 14)}...</a>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        </Card>
       </div>
-    </main>
+
+      <ActivityFeed agentId={agent.id} />
+    </div>
   );
 }
